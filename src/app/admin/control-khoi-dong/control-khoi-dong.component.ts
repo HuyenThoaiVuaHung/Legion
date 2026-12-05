@@ -212,6 +212,7 @@ export class ControlKhoiDongComponent implements OnInit {
     }
   }
   nextQuestion() {
+    this.auth.socket.emit("disable-answer-button-kd")
     console.debug(this.currentQuestionCount);
     console.debug(this.currentMaxQuestionNo);
     if (this.currentQuestionCount < this.currentMaxQuestionNo) {
@@ -239,6 +240,7 @@ export class ControlKhoiDongComponent implements OnInit {
       this.auth.socket.emit("stop-kd-sound");
       console.debug("Last question reached");
     }
+    this.auth.socket.emit("clear-turn-kd");
   }
   clearQuestion() {
     this.auth.socket.emit("clear-question-kd");
