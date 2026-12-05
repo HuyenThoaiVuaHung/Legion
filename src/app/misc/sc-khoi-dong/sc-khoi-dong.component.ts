@@ -1,7 +1,7 @@
 import { Component, OnInit } from "@angular/core";
 import { io, Socket } from "socket.io-client";
 import { AuthService } from "src/app/services/auth.service";
-import { KdQuestion } from "src/app/services/types/game";
+import { KdData, KdQuestion } from "src/app/services/types/game";
 import { environment } from "src/environments/environment";
 
 @Component({
@@ -12,9 +12,13 @@ import { environment } from "src/environments/environment";
 export class ScKhoiDongComponent implements OnInit {
   constructor(public auth: AuthService) {}
   currentQuestion: KdQuestion | undefined;
+  kdData: KdData = {
+    gamemode: "M",
+    currentSingleplayerPlayer: 0,
+  } as KdData;
   time = 0;
   currentMaxQuestionNo = 0;
-
+  gamemode = "";
   currentQuestionNo: number = 0;
 
   threeSecTimers: number[] = [0, 0];
@@ -27,6 +31,16 @@ export class ScKhoiDongComponent implements OnInit {
         this.currentQuestion = question;
       } else {
         this.currentQuestion = undefined;
+      }
+    });
+    this.auth.socket.on("update-kd-data", (kdData) => {
+      if (kdData != undefined) {
+        this.kdData = kdData;
+      } else {
+        this.kdData = {
+          gamemode: "M",
+          currentSingleplayerPlayer: 0,
+        } as KdData;
       }
     });
     this.auth.socket.on("update-number-question-kd", (max, curr) => {
@@ -50,6 +64,13 @@ export class ScKhoiDongComponent implements OnInit {
       } else {
         this.threeSecTimers[0] = time;
       }
+    });
+    this.auth.socket.on("update-kd-gamemode", (gamemode) => {
+      this.gamemode = gamemode;
+      this.currentMaxQuestionNo = this.currentQuestionNo = 0;
+    });
+    this.auth.socket.emit("get-kd-gamemode", (callback) => {
+      this.gamemode = callback;
     });
   }
 }

@@ -4,7 +4,7 @@
       @for (player of auth.matchData().players; track $index) {
       <div
         [ngClass]="{
-                'name-highlight': playerGotTurn.id === $index + 1,
+                'name-highlight': kdData.gamemode === 'M' ? playerGotTurn.id === $index + 1 : kdData.currentSingleplayerPlayer === $index,
               }"
         class="border-2 w-full box-border h-full bg-surface font-semibold flex justify-between gap-2 items-center p-5"
       >
