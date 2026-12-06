@@ -300,14 +300,9 @@ export class ControlVdComponent {
     this.network.emit('mark-incorrect-vd', playerIndex, displaying.value);
     this.stealingPlayerIndex.set(null);
   }
+  public resetStealTurn() {
+    this.auth.socket.emit("reset-stealing-player");
+    this.playerStoleQuestion = undefined;
 
-  openStealTurn(): void {
-    this.network.emit('start-5s-countdown-vd');
-    this.playSfx('VD_5S');
-  }
-
-  resetStealTurn(): void {
-    this.network.emit('reset-stealing-player');
-    this.stealingPlayerIndex.set(null);
   }
 }

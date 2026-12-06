@@ -46,43 +46,56 @@
           <mat-icon>clear</mat-icon>
           Sai
         </button>
-      </menu-item>
-      <menu-item title="Âm thanh" description="Âm thanh khoảng trống.">
-        <button mat-button [disabled]="currentTime() <= 0" (click)="playSfx('BLANK_SPC')">
-          <mat-icon>music_note</mat-icon>
-          Âm thanh khoảng trống
-        </button>
-      </menu-item>
-      <menu-item title="Điều khiển" description="Đồng hồ hiện tại: {{ currentTime() }}s">
-        <button mat-flat-button (click)="clockStart()">
-          <mat-icon>play_arrow</mat-icon>
-          Bắt đầu thời gian
-        </button>
-        <button mat-button (click)="clockPause()">
-          <mat-icon>pause</mat-icon>
-          Dừng / tiếp tục
-        </button>
-        <button mat-button (click)="resetTurn()">
-          <mat-icon>notifications_off</mat-icon>
-          Xóa chuông
-        </button>
-      </menu-item>
-
-      <mat-card appearance="outlined" class="player-table-card">
-        <mat-card-header>
-          <mat-card-title>Thông tin thí sinh</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          @if (round(); as data) {
-            <editable-table [rows]="players()" [columns]="playerColumns" (cellSave)="savePlayerCell($event)">
-              <ng-template tableCell="active" let-row><mat-checkbox disabled="true" [checked]="row.isReady"></mat-checkbox></ng-template>
-              <ng-template tableCell="playing" let-i="index">
-                <mat-checkbox [checked]="data.playedPlayers[i] ?? false" (change)="setPlayed(i, $event.checked)"></mat-checkbox>
-              </ng-template>
-            </editable-table>
-          }
-        </mat-card-content>
-      </mat-card>
-    </mat-card-content>
-  </mat-card>
-</div>
+      </div>
+    </div>
+    <div class="half-width flex flex-col items-center  float-right text-center overflow-hidden table-container">
+      <div class="m-5 flex-col  text-xl">
+        <div class="inline">
+          <button mat-button (click)="clockPause()" class="w-52">Pause/Resume thời gian</button>
+        </div>
+        <div class="inline ml-5">
+          <button mat-button (click)="clockStart()" class="w-52">Bắt đầu thời gian</button>
+        </div>
+        <div class="inline ml-5">
+          <button mat-button (click)="resetTurn()" class="w-52">Xóa chuông</button>
+        </div>
+      </div>
+      <div class="text-2xl ">
+        <br>
+        Thời gian hiện tại: {{currentTime}}s
+      </div>
+      <div class="text-2xl mt-5 ">
+        Vị trí thí sinh: <span class="">{{auth.matchData().matchPos}}</span>
+      </div>
+      <div class="overflow-x-hidden w-max m-10 text-2xl">
+        <table mat-table [dataSource]="auth.matchData().players" class="w-max">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef> ID </th>
+            <td mat-cell *matCellDef="let element"> {{auth.matchData().players.indexOf(element) + 1}} </td>
+          </ng-container>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef> Tên </th>
+            <td mat-cell *matCellDef="let element"> {{element.name}} </td>
+          </ng-container>
+          <ng-container matColumnDef="score">
+            <th mat-header-cell *matHeaderCellDef> Điểm </th>
+            <td mat-cell *matCellDef="let element"> {{element.score}} </td>
+          </ng-container>
+          <ng-container matColumnDef="active">
+            <th mat-header-cell *matHeaderCellDef> Đã kết nối? </th>
+            <td mat-cell *matCellDef="let element">
+              <mat-checkbox disabled="true" [checked]="element.isReady"></mat-checkbox>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="playing">
+            <th mat-header-cell *matHeaderCellDef> Chơi </th>
+            <td mat-cell *matCellDef="let element">
+              <mat-checkbox (change)="auth.socket.emit('update-chp-data', chpData);" [(ngModel)]="chpData.playerIDs[auth.matchData().players.indexOf(element)]"></mat-checkbox>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayedPlayerColumns"></tr>
+          <tr mat-row *matRowDef="let row;
+              columns: displayedPlayerColumns;" class="row" (dblclick)="onDoubleClickPlayer(row)"></tr>
+        </table>
+      </div>
+    </div>

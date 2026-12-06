@@ -126,4 +126,8 @@ export class AdminComponent {
       this.session.match.set(await this.api.setPosition('PNTS'));
     }
   }
+
+  stopKdLoopingAudio() {
+    this.auth.socket.emit("stop-kd-sound");
+  }
 }

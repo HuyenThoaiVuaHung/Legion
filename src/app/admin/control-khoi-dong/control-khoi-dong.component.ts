@@ -211,9 +211,14 @@ export class ControlKhoiDongComponent {
       this.chosenIndex.set(null);
     });
   }
-
-  playSfx(sfxId: string, loop?: boolean): void {
-    this.network.emit('play-sfx', sfxId, loop);
+  roundStart(amount: number) {
+    this.auth.socket.emit("start-turn-kd", amount);
+    this.auth.socket.emit("stop-kd-sound");
+    this.currentMaxQuestionNo = amount;
+    this.currentQuestionNo = 0;
+    this.currentQuestionCount = 0;
+    this.playSfx("KD_60S", true);
+    this.nextQuestion();
   }
 
   roundStart(amount: number): void {
@@ -238,15 +243,36 @@ export class ControlKhoiDongComponent {
     this.network.emit('clear-turn-kd');
     this.lastTurnName.set('');
   }
-
-  markCorrect(): void {
-    if (this.lastTurnName() === '' && this.round()?.gamemode !== 'S') return;
-    this.network.emit('correct-mark-kd');
-    this.network.emit('stop-3s-timer-kd');
-    this.playSfx('KD_CORRECT');
-    this.network.emit('clear-turn-kd');
-    this.nextQuestion();
-    this.lastTurnName.set('');
+  nextQuestion() {
+    this.auth.socket.emit("disable-answer-button-kd")
+    console.debug(this.currentQuestionCount);
+    console.debug(this.currentMaxQuestionNo);
+    if (this.currentQuestionCount < this.currentMaxQuestionNo) {
+      // this.displayingRow = this.kdData().questions[this.kdData().questions[this.kdData().gamemode == 'S'].indexOf(this.displayingRow) + 1];
+      this.displayingRow =
+        this.kdData().gamemode == "S"
+          ? this.kdData().questions.singleplayer[
+              this.kdData().currentSingleplayerPlayer
+            ][this.currentQuestionCount]
+          : this.kdData().questions.multiplayer[this.currentQuestionCount];
+      this.auth.socket.emit(
+        "broadcast-kd-question",
+        this.displayingRow,
+        (callback: { message: any }) => {
+          console.debug(callback.message);
+        }
+      );
+      this.currentQuestionCount += 1;
+      this.auth.socket.emit(
+        "update-number-question-kd",
+        this.currentMaxQuestionNo,
+        this.currentQuestionCount
+      );
+    } else {
+      this.auth.socket.emit("stop-kd-sound");
+      console.debug("Last question reached");
+    }
+    this.auth.socket.emit("clear-turn-kd");
   }
 
   markWrong(): void {

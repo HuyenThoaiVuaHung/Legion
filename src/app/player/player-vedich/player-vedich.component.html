@@ -14,31 +14,28 @@
       [turnIndex]="stealingPlayerIndex()"
     ></player-list>
   </div>
-  @if (round()?.isQuestionPickerShown === false) {
-    <div class="flex-grow flex flex-col gap-5">
-      <div class="disablePointerActions flex flex-col questionBox h-full w-full text-4xl p-10 box-border border-2 rounded-xl gap-y-6">
-        <div class="rounded-xl w-full">
-          {{ currentQuestion()?.question }}
-        </div>
-        @if (currentQuestion() && currentQuestion()?.type !== 'N' && currentQuestion()?.type !== 'A') {
-          <div class="w-full flex justify-around">
-            @if (currentQuestion()?.type === 'V') {
-              <video
-                id="vedich-video"
-                class="videoBox"
-                preload="auto"
-                [attr.poster]="media.placeholder"
-              >
-                <source [src]="videoUrl()" type="video/mp4" />
-              </video>
-            }
-            @if (currentQuestion()?.type === 'I') {
-              <img class="h-72" [src]="imageUrl()" />
-            }
-          </div>
-        }
-        @if (round()?.hopeStarActive === true) {
-          <span class="absolute text-7xl p-5 bottom-0 right-0 text-primary">★</span>
+  @if(vdData.ifQuestionPickerShowing == false) {
+  <div class="flex-grow flex flex-col gap-5">
+    <div
+      class="disablePointerActions flex flex-col questionBox h-full w-full text-4xl p-10 box-border border-2 rounded-xl gap-y-6"
+    >
+      <div class="rounded-xl w-full">
+        {{ curQuestion.question }}
+      </div>
+      @if (curQuestion.type != 'N' && curQuestion.type != 'A'){
+      <div class="w-full flex justify-around">
+        @if (curQuestion.type == 'V'){
+        <video
+          id="vedich-video"
+          class="videoBox"
+          preload="auto"
+          poster="../../assets/misc/placeholder.png"
+        >
+          <source src="{{ videoSource }}" type="video/mp4" />
+        </video>
+
+        } @if (curQuestion.type == 'I'){
+        <img class="h-72" src="{{ imgSource }}" />
         }
       </div>
       @if (session.role() !== Role.Viewer) {

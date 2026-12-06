@@ -3,14 +3,20 @@
     class="question disablePointerActions bg-surface-container rounded-md overflow-hidden flex w-[70rem] flex-col mr-5"
   >
     <div class="h-12 w-full flex">
-      @for (player of players(); track player.id; let i = $index) {
-        <div
-          [ngClass]="{ 'name-highlight': turnPlayerIndex() === i }"
-          class="border-2 w-full box-border h-full bg-surface font-semibold flex justify-between gap-2 items-center p-5"
-        >
-          <span>{{ player.name.toUpperCase() }}</span>
-          <span>{{ player.score }}</span>
-        </div>
+      @for (player of auth.matchData().players; track $index) {
+      <div
+        [ngClass]="{
+                'name-highlight': kdData.gamemode === 'M' ? playerGotTurn.id === $index + 1 : kdData.currentSingleplayerPlayer === $index,
+              }"
+        class="border-2 w-full box-border h-full bg-surface font-semibold flex justify-between gap-2 items-center p-5"
+      >
+        <span>
+          {{ auth.matchData().players[$index].name.toUpperCase() }}
+        </span>
+        <span>
+          {{ auth.matchData().players[$index].score }}
+        </span>
+      </div>
       }
     </div>
     <div class="w-full relative text-2xl box-border p-5 h-56">

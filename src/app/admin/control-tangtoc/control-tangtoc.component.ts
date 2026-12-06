@@ -125,49 +125,25 @@ export class ControlTangtocComponent {
       this.session.match.set(await this.api.setPosition('TT_Q'));
     }
   }
-
-  playSfx(sfxId: string): void {
-    this.network.emit('play-sfx', sfxId);
-  }
-
-  onClickQuestion(row: TtQuestion): void {
-    this.select(row);
-  }
-
-  onDoubleClickQuestion(row: TtQuestion): void {
-    this.displayingRow.set(row);
-  }
-
-  async saveQuestionCell(edit: CellEdit<TtQuestion>): Promise<void> {
-    const round = this.round();
-    if (!round) return;
-    const updated = structuredClone(round);
-    const question = updated.questions.find((q) => q.id === edit.row.id);
-    if (!question) return;
-    Object.assign(question, { [edit.key]: edit.value });
-    this.round.set(await this.api.putRound('tt', updated));
-  }
-
-  async savePlayerCell(edit: CellEdit<Player>): Promise<void> {
-    this.session.match.set(await this.api.updatePlayer(edit.index, { ...edit.row, [edit.key]: edit.value }));
-  }
-
-  editQuestion(): void {
-    const round = this.round();
-    const chosen = this.chosenRow();
-    if (!round || !chosen) return;
-    const index = round.questions.findIndex((q) => q.id === chosen.id);
-    if (index < 0) return;
-    const dialogRef = this.dialog.open<FormQTtComponent, TtQuestion, TtQuestion>(
-      FormQTtComponent,
-      { data: structuredClone(round.questions[index]) },
-    );
-    dialogRef.afterClosed().subscribe(async (result) => {
-      if (!result) return;
-      const updated = structuredClone(round);
-      updated.questions[index] = result;
-      this.round.set(await this.api.putRound('tt', updated));
-      this.select(null);
+  editQuestion() {
+    let question =
+      this.tangtocData!.questions[
+        this.tangtocData!.questions.findIndex(
+          (q) => q.id === this.chosenRow!.id,
+        )
+      ];
+    const dialogRef = this.dialog.open(FormQTtComponent, {
+      data: question,
+    });
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result && this.chosenRow) {
+        this.tangtocData!.questions[
+          this.tangtocData!.questions.findIndex(
+            (q) => q.id === this.chosenRow!.id,
+          )
+        ] = result;
+        this.auth.socket.emit("update-tangtoc-data", this.tangtocData);
+      }
     });
   }
 
@@ -188,18 +164,11 @@ export class ControlTangtocComponent {
     this.round.set(saved);
     return saved;
   }
-
-  submitMark(): void {
-    const round = this.round();
-    if (!round) return;
-    this.network.emit('submit-mark-tangtoc-admin', round.playerAnswers);
+  onClickQuestion(row) {
+    this.chosenRow = structuredClone(row);
   }
-
-  async toggleQuestionAnswer(): Promise<void> {
-    const round = this.round();
-    if (!round) return;
-    this.round.set({ ...round, showAnswer: !round.showAnswer });
-    await this.saveRound();
+  onDoubleClickQuestion(row) {
+    this.displayingRow = structuredClone(row);
   }
 
   getTimePassed(playerIndex: number): string {
@@ -219,9 +188,9 @@ export class ControlTangtocComponent {
     this.network.emit('broadcast-tt-question', displaying.id);
     this.playSfx('TT_QUESTION_SHOW');
   }
-
-  hideQuestion(): void {
-    this.network.emit('broadcast-tt-question', HIDE_QUESTION_ID);
+  togglePlayVideo() {
+    this.auth.socket.emit("tangtoc-play-video");
+    this.startTimer(30);
   }
 
   startTimer(seconds: number): void {

@@ -1,12 +1,7 @@
-@if (player(); as player) {
-  <div>
-    <div class="name-box name-highlight">
-      <div class="text-box">
-        <p class="name-text">{{ player.name }}</p>
-      </div>
-    </div>
-    <div class="score-box">
-      <p class="score-text">{{ player.score }}</p>
+<div #container>
+  <div class="name-box name-highlight" color="accent">
+    <div class="text-box">
+      <p class="name-text">{{ auth.matchData().players[index].name }}</p>
     </div>
   </div>
 }

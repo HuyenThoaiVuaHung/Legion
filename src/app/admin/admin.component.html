@@ -1,30 +1,9 @@
-<app-navbar [trail]="trail()">
-  @if (positionLabel()) {
-    <small class="opacity-70 mr-2">{{ positionLabel() }}</small>
-  }
-  <a mat-icon-button routerLink="/editor" matTooltip="Mở bộ biên tập cục bộ"><mat-icon>edit_note</mat-icon></a>
-</app-navbar>
-
-@if (session.createdRoomAdmin() && session.roomExpiring()) {
-  <div role="status" class="flex flex-wrap items-center gap-3 px-10 py-4">
-    <span>Phòng sắp hết hạn. Hãy lưu dữ liệu trước khi phòng đóng.</span>
-    @if (roomOwner()) { <a mat-button [routerLink]="session.base() + '/admin/room'" fragment="bank">Lưu vào ngân hàng</a> }
-    <button mat-button (click)="exportRoom()">Xuất .legion</button>
-  </div>
-}
-
-<div class="flex-1 min-h-0 px-4 pb-4 box-border grid grid-rows-[minmax(0,1fr)] gap-3 transition-[grid-template-columns] duration-200" [style.grid-template-columns]="menuOpen() ? '14rem minmax(0,1fr)' : '4rem minmax(0,1fr)'">
-  <nav class="side-nav min-h-0" [class.collapsed]="!menuOpen()" aria-label="Menu quản trị">
-    <button mat-icon-button class="side-nav-toggle" (click)="menuOpen.set(!menuOpen())" [matTooltip]="menuOpen() ? 'Thu gọn menu' : 'Mở rộng menu'" [attr.aria-expanded]="menuOpen()">
-      <mat-icon>{{ menuOpen() ? 'keyboard_double_arrow_left' : 'keyboard_double_arrow_right' }}</mat-icon>
-    </button>
-    @for (item of menus(); track item.route) {
-      <a class="side-nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact ?? false }" [routerLink]="item.route" [matTooltip]="menuOpen() ? '' : item.label" matTooltipPosition="right">
-        <mat-icon>{{ item.icon }}</mat-icon>
-        <span class="side-nav-label">{{ item.label }}</span>
-      </a>
-    }
-    <button type="button" class="side-nav-item side-nav-action side-nav-score" [class.active]="showingPoints()" (click)="togglePoints()" [matTooltip]="showingPoints() ? 'Đang chiếu bảng điểm, bấm để dừng' : 'Chiếu bảng điểm'" matTooltipPosition="right">
+<div class="w-full h-full">
+  <mat-toolbar>
+    <a mat-icon-button (click)="stopKdLoopingAudio()" routerLink="/" title="Quay về màn hình chính">
+      <mat-icon>home</mat-icon>
+    </a>
+    <button mat-icon-button (click)="togglePoints()" title="Điểm số">
       <mat-icon>scoreboard</mat-icon>
       <span class="side-nav-label">{{ showingPoints() ? 'Đang chiếu' : 'Điểm số' }}</span>
     </button>
@@ -32,7 +11,25 @@
       <mat-icon>{{ leaveIcon() }}</mat-icon>
       <span class="side-nav-label">{{ leaveLabel() }}</span>
     </button>
-  </nav>
+    <span class="flex flex-grow"></span>
+    <a mat-icon-button (click)="stopKdLoopingAudio()" routerLink="/admin" title="Trang chủ">
+      <mat-icon>table</mat-icon>
+    </a>
+    <a mat-icon-button (click)="stopKdLoopingAudio()" routerLink="/admin/kd" title="Khởi động">
+      <mat-icon>grass</mat-icon>
+    </a>
+    <a mat-icon-button (click)="stopKdLoopingAudio()" routerLink="/admin/vcnv" title="Vượt chướng ngại vật">
+      <mat-icon>landscape</mat-icon>
+    </a>
+    <a mat-icon-button (click)="stopKdLoopingAudio()" routerLink="/admin/tt" title="Tăng tốc">
+      <mat-icon>rocket_launch</mat-icon>
+    </a>
+    <a mat-icon-button (click)="stopKdLoopingAudio()" routerLink="/admin/vd" title="Về đích">
+      <mat-icon>military_tech</mat-icon>
+    </a>
+    <a mat-icon-button (click)="stopKdLoopingAudio()" routerLink="/admin/chp" title="Câu hỏi phụ">
+      <mat-icon>workspaces</mat-icon>
+    </a>
 
   <div class="admin-outlet min-w-0 min-h-0 overflow-auto">
     <router-outlet></router-outlet>
