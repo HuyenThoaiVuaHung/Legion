@@ -114,11 +114,11 @@ export class PlayerVcnvQuestionComponent implements OnInit {
     });
   }
   submitAnswer() {
-    if (this.currentTime > 0) {
-      this.answerCache = this.playerAnswer.toUpperCase();
-      this.auth.socket.emit("submit-answer-vcnv", this.playerAnswer);
-      this.playerAnswer = "";
-    }
+    if (this.currentTime <= 0 || !this.playerAnswer.trim()) return;
+    this.answerCache = this.playerAnswer.toUpperCase();
+    this.auth.socket.emit("submit-answer-vcnv", this.playerAnswer);
+    this.playerAnswer = "";
+    
   }
   attemptVCNV() {
     this.auth.socket.emit("attempt-cnv-player", Date.now());

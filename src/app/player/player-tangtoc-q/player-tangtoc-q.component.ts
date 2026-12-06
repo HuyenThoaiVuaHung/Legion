@@ -102,13 +102,13 @@ export class PlayerTangtocQComponent implements OnInit {
     }
   }
   submitAnswer() {
-    if (this.currentTime > 0) {
-      this.auth.socket.emit("player-submit-answer-tangtoc", this.playerAnswer);
-      this.answerCache = this.playerAnswer;
-      this.auth.socket.emit("");
-      this.playerAnswer = "";
-      this.getTimePassed(this.auth.userInfo().index!);
-    }
+    if (this.currentTime <= 0 || !this.playerAnswer.trim()) return;
+    this.auth.socket.emit("player-submit-answer-tangtoc", this.playerAnswer);
+    this.answerCache = this.playerAnswer;
+    this.auth.socket.emit("");
+    this.playerAnswer = "";
+    this.getTimePassed(this.auth.userInfo().index!);
+    
   }
   getTimePassed(id: number) {
     setTimeout(() => {
