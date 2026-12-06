@@ -4,10 +4,16 @@ import { AuthService } from "src/app/services/auth.service";
 import { KdData, KdQuestion } from "src/app/services/types/game";
 import { environment } from "src/environments/environment";
 
+/**
+ * KD (Khởi động) broadcast overlay: current question, turn indicator and
+ * countdown, driven entirely by realtime pushes from the MC/admin screens.
+ */
 @Component({
-  selector: "app-sc-khoi-dong",
-  templateUrl: "./sc-khoi-dong.component.html",
-  styleUrls: ["./sc-khoi-dong.component.scss"],
+  selector: 'app-sc-khoi-dong',
+  templateUrl: './sc-khoi-dong.component.html',
+  styleUrl: './sc-khoi-dong.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgClass],
 })
 export class ScKhoiDongComponent implements OnInit {
   constructor(public auth: AuthService) {}
@@ -21,10 +27,14 @@ export class ScKhoiDongComponent implements OnInit {
   gamemode = "";
   currentQuestionNo: number = 0;
 
-  threeSecTimers: number[] = [0, 0];
-  playerGotTurn: any = {};
-  ngOnInit(): void {
-    this.auth.resetListeners();
+  readonly currentQuestion = signal<KdQuestion | null>(null);
+  readonly questionNumber = signal(0);
+  readonly maxQuestionCount = signal(0);
+  readonly turnPlayerIndex = signal<number | null>(null);
+  readonly clockSeconds = signal(0);
+  /** Tenths of a second left on the "get the turn" / "answer" buzzer windows. */
+  readonly turnTimerTenths = signal(0);
+  readonly answerTimerTenths = signal(0);
 
     this.auth.socket.on("update-kd-question", (question) => {
       if (question != undefined) {

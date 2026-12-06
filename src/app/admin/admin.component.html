@@ -5,9 +5,11 @@
     </a>
     <button mat-icon-button (click)="togglePoints()" title="Điểm số">
       <mat-icon>scoreboard</mat-icon>
+      <span class="side-nav-label">{{ showingPoints() ? 'Đang chiếu' : 'Điểm số' }}</span>
     </button>
-    <button mat-icon-button (click)="openConfigMenu()" title="Cấu hình">
-      <mat-icon>settings</mat-icon>
+    <button type="button" class="side-nav-item side-nav-action" (click)="leave()" [matTooltip]="menuOpen() ? '' : leaveLabel()" matTooltipPosition="right">
+      <mat-icon>{{ leaveIcon() }}</mat-icon>
+      <span class="side-nav-label">{{ leaveLabel() }}</span>
     </button>
     <span class="flex flex-grow"></span>
     <a mat-icon-button (click)="stopKdLoopingAudio()" routerLink="/admin" title="Trang chủ">
@@ -29,6 +31,7 @@
       <mat-icon>workspaces</mat-icon>
     </a>
 
-  </mat-toolbar>
-  <router-outlet></router-outlet>
+  <div class="admin-outlet min-w-0 min-h-0 overflow-auto">
+    <router-outlet></router-outlet>
+  </div>
 </div>

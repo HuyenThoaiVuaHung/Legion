@@ -82,6 +82,7 @@ export class ControlChpComponent implements OnInit {
         });
       }
     });
+    void this.init();
   }
   editQuestion() {
     let question =

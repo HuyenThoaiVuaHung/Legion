@@ -1,51 +1,113 @@
 @use "@angular/material" as mat;
 @use "./app/themes/table-theme";
+@use "./app/editor/components/themes/table-theme" as editor-table;
 @use "./app/themes/player-ui-theme";
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
-$Legion-theme: mat.define-theme(
+$v2-typography: (
+  brand-family: "Lexend",
+  plain-family: "Noto Sans",
+  bold-weight: 700,
+  medium-weight: 500,
+  regular-weight: 400,
+);
+$v2-theme: mat.define-theme(
   (
     color: (
-      theme-type: light,
-      primary: mat.$cyan-palette,
-      tertiary: mat.$yellow-palette,
+      theme-type: dark,
+      primary: mat.$orange-palette,
     ),
-    typography: (
-      plain-family: "Lexend",
-      brand-family: "Lexend",
-    ),
+    typography: $v2-typography,
   )
 );
+
+html {
+  color-scheme: dark;
+  @include mat.theme(
+    (
+      color: (
+        theme-type: dark,
+        primary: mat.$orange-palette,
+      ),
+      typography: $v2-typography,
+      density: 0,
+    )
+  );
+  @include mat.typography-hierarchy($v2-theme);
+
+  background: linear-gradient(
+    135deg,
+    var(--mat-sys-surface) 0%,
+    var(--mat-sys-surface) 80%,
+    var(--mat-sys-primary-container) 100%
+  );
+  background-attachment: fixed;
+  color: var(--mat-sys-on-surface);
+
+  a {
+    color: mat.get-theme-color($v2-theme, primary, 50);
+  }
+}
+
+.new-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 8rem;
+  box-sizing: border-box;
+  border-radius: 0.75rem;
+  border: 2px dashed var(--mat-sys-outline-variant);
+  background: transparent;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-label-large);
+  cursor: pointer;
+  transition: border-color 0.15s;
+  &:hover:not(:disabled) {
+    border-color: var(--mat-sys-primary);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.mat-headline-1 {
+  font: var(--mat-sys-display-large);
+}
+.mat-title-large {
+  font: var(--mat-sys-title-large);
+}
+.mat-title-medium {
+  font: var(--mat-sys-title-medium);
+}
+.mat-body-medium {
+  font: var(--mat-sys-body-medium);
+}
+
 html {
   ::-webkit-scrollbar-track {
-    background: mat.get-theme-color($Legion-theme, surface-dim);
-    border-radius: 12px;
+    background: transparent;
   }
-
-  ::-webkit-scrollbar-track {
-    background: mat.get-theme-color($Legion-theme, surface-dim);
-    border-radius: 12px;
-  }
-
-  /* Handle */
   ::-webkit-scrollbar-thumb {
-    background: mat.get-theme-color($Legion-theme, on-surface);
+    background: var(--mat-sys-outline-variant);
     border-radius: 12px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
   }
-
-  /* Handle on hover */
   ::-webkit-scrollbar-thumb:hover {
-    background: mat.get-theme-color($Legion-theme, primary);
+    background: var(--mat-sys-outline);
+    background-clip: padding-box;
   }
   ::selection {
-    background: mat.get-theme-color($Legion-theme, primary);
-    color: mat.get-theme-color($Legion-theme, on-primary);
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
   }
   ::-moz-selection {
-    background: mat.get-theme-color($Legion-theme, primary);
-    color: mat.get-theme-color($Legion-theme, on-primary);
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
   }
 }
 ::-webkit-scrollbar {
@@ -53,27 +115,183 @@ html {
 }
 
 html,
-body {
-  @include mat.core();
+body,
+app-root {
   height: 100%;
-  @include mat.all-component-themes($Legion-theme);
-  @include mat.typography-hierarchy($Legion-theme);
-  // @include mat.all-component-typograph
-  @include table-theme.theme($Legion-theme);
-  @include player-ui-theme.theme($Legion-theme);
-  .admin-container {
-    height: calc(100vh - 64px);
-    width: 100%;
-    padding: 0.75rem;
-    gap: 0.75rem;
-    box-sizing: border-box;
-    display: flex;
-    background: mat.get-theme-color($Legion-theme, surface-container);
-  }
-  .mat-mdc-card-actions {
-    @apply gap-3;
-  }
 }
+
 body {
   margin: 0;
+  background: transparent;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}
+
+strong {
+  font-weight: 600 !important;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+
+noscript {
+  width: 100vw !important;
+  height: 100vh !important;
+  display: grid !important;
+  place-items: center !important;
+  font-family: "Noto Sans", sans-serif !important;
+  text-align: center !important;
+}
+
+app-root {
+  display: block;
+}
+
+.admin-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  padding: 0.75rem;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  display: flex;
+  background: var(--mat-sys-surface-container);
+}
+
+.split-handle {
+  position: relative;
+  flex: 0 0 0;
+  z-index: 2;
+  outline: none;
+  touch-action: none;
+  --grip: color-mix(in srgb, var(--mat-sys-outline) 45%, transparent);
+}
+.split-handle-column { margin-left: -0.75rem; cursor: col-resize; }
+.split-handle-row { margin-top: -0.75rem; cursor: row-resize; }
+.split-handle::before {
+  content: '';
+  position: absolute;
+}
+.split-handle-column::before { top: 0; bottom: 0; left: calc(0.375rem - 0.5rem); width: 1rem; }
+.split-handle-row::before { left: 0; right: 0; top: calc(0.375rem - 0.5rem); height: 1rem; }
+.split-handle::after {
+  content: '';
+  position: absolute;
+  border-radius: 999px;
+  background: var(--grip);
+  opacity: 0.6;
+  transition: background-color 150ms, opacity 150ms, width 150ms, height 150ms;
+}
+.split-handle-column::after { top: 50%; left: calc(0.375rem - 2px); width: 4px; height: 2rem; transform: translateY(-50%); }
+.split-handle-row::after { left: 50%; top: calc(0.375rem - 2px); height: 4px; width: 2rem; transform: translateX(-50%); }
+.split-handle:hover::after,
+.split-handle:focus-visible::after {
+  opacity: 1;
+  background: var(--mat-sys-primary);
+}
+.split-handle-column:hover::after,
+.split-handle-column:focus-visible::after { height: 3.5rem; }
+.split-handle-row:hover::after,
+.split-handle-row:focus-visible::after { width: 3.5rem; }
+.split-handle.dragging::after { opacity: 1; background: var(--mat-sys-primary); }
+.split-handle-column.dragging::after { top: 0; height: 100%; transform: none; }
+.split-handle-row.dragging::after { left: 0; width: 100%; transform: none; }
+
+@layer components {
+  .inputForm {
+    @apply p-2;
+  }
+  .file-input {
+    display: none;
+  }
+  .disablePointerActions {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .hint-text {
+    @apply text-sm opacity-70;
+  }
+  .pick-tile {
+    @apply grid place-items-center justify-center rounded-xl border-2 border-primary bg-surface text-6xl font-semibold h-40 w-40;
+  }
+}
+
+.mat-mdc-card-actions {
+  @apply gap-3;
+}
+
+.player-table-card {
+  .mat-mdc-card-content {
+    overflow: auto;
+  }
+
+  .mat-mdc-table,
+  .mat-mdc-header-row,
+  .mat-mdc-row,
+  .mat-mdc-header-cell,
+  .mat-mdc-cell {
+    background-color: transparent;
+  }
+}
+
+.operator-dialog-content {
+  display: grid;
+  gap: 1rem;
+  min-width: min(34rem, 72vw);
+  padding-top: 0.5rem;
+}
+
+.operator-dialog-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.operator-dialog-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.operator-dialog-fields .wide-field {
+  grid-column: 1 / -1;
+}
+
+.operator-dialog-upload {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.operator-table-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.75rem 0;
+}
+
+.brand-asset-preview {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+  border-radius: 0.5rem;
+  background: var(--mat-sys-surface-container-high);
+}
+
+@media (max-width: 40rem) {
+  .operator-dialog-content {
+    min-width: 0;
+  }
+
+  .operator-dialog-fields {
+    grid-template-columns: 1fr;
+  }
 }

@@ -1,46 +1,50 @@
-<div class=" flex w-screen h-screen">
-    <div class="half-width float-left flex-col flex text-center overflow-hidden table-container">
-      <div class="m-5">
-        <div class="inline  text-xl">Thí sinh giành quyền: {{lastTurn.name}}</div>
-        <div class=" mt-2">
-          <div class="inline mr-10">
-            <button mat-button [disabled]="lastTurn.name == undefined" (click)="markCorrect()">Đúng</button>
-          </div>
-          <div class="inline">
-            <button mat-button [disabled]="lastTurn.name == undefined" (click)="markWrong()">Sai</button>
-          </div>
-        </div>
-        <div class="mt-5">
-          <span class="m-2 inline">
-            <button mat-button [disabled]="threeSecTimers[1] > 0 || currentTime <= 0"
-              (click)="playSfx('BLANK_SPC')" class="w-52">Âm thanh khoảng trống</button>
-          </span>
-        </div>
-      </div>
-      <div class="overflow-x-hidden text-center mb-5 mr-5 ml-5 height-600 w-auto h-auto text-xs">
-        <table mat-table [dataSource]="chpData.questions" class="">
-          <ng-container matColumnDef="question">
-            <th mat-header-cell *matHeaderCellDef> Câu hỏi </th>
-            <td mat-cell *matCellDef="let element"> {{element.question}} </td>
-          </ng-container>
-          <ng-container matColumnDef="answer">
-            <th mat-header-cell *matHeaderCellDef> Đáp án </th>
-            <td mat-cell *matCellDef="let element"> {{element.answer}} </td>
-          </ng-container>
-          <tr mat-header-row *matHeaderRowDef="displayedQuestionColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns:
-           displayedQuestionColumns;" class=""
-            [ngClass]="{'': row.ifSong === true}" (click)="onClickQuestion(row)"
-            (dblclick)="onDoubleClickQuestion(row)"
-            [ngClass]="{'highlight': displayingRow === row, 'choose': chosenRow === row}"></tr>
-        </table>
-      </div>
-      <div class=" text-right  mr-5">
-        <button mat-icon-button (click)="clearQuestion()">
-          <mat-icon>visibility_off</mat-icon>
+<div class="admin-container" appResizeGroup>
+  <mat-card appearance="outlined" class="w-full h-full">
+    <mat-card-header>
+      <mat-card-title>Quản lý câu hỏi</mat-card-title>
+      <mat-card-subtitle>Câu hỏi phụ dùng để phân định thắng thua.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content class="overflow-y-auto">
+      @if (round(); as data) {
+        <editable-table [rows]="data.questions" [columns]="questionColumns" [selected]="chosenRow()" (cellSave)="saveQuestionCell($event)" (rowClick)="onClickQuestion($event)" (rowDblClick)="onDoubleClickQuestion($event)">
+          <ng-template tableCell="shown" let-row>
+            @if (displayingRow() === row) { <mat-icon>visibility</mat-icon> }
+          </ng-template>
+        </editable-table>
+      }
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-button (click)="clearQuestion()">
+        <mat-icon>visibility_off</mat-icon>
+        Ẩn câu hỏi
+      </button>
+      <button mat-button (click)="editQuestion()">
+        <mat-icon>edit</mat-icon>
+        Chỉnh sửa
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <mat-card appearance="outlined" class="w-full h-full">
+    <mat-card-header>
+      <mat-card-title>Quản lý vòng đấu</mat-card-title>
+    </mat-card-header>
+    <mat-card-content class="overflow-y-auto">
+      <menu-item title="Thí sinh giành quyền" description="Thí sinh bấm chuông sớm nhất.">
+        @if (lastTurnName()) {
+          {{ lastTurnName() }}
+        } @else {
+          Chưa có thí sinh bấm chuông.
+        }
+      </menu-item>
+      <menu-item title="Chấm điểm" description="Chấm đúng sai cho thí sinh đang giữ quyền trả lời.">
+        <button mat-flat-button [disabled]="lastTurnIndex() === null" (click)="markCorrect()">
+          <mat-icon>done</mat-icon>
+          Đúng
         </button>
-        <button mat-icon-button (click)="editQuestion()">
-          <mat-icon>edit</mat-icon>
+        <button mat-button [disabled]="lastTurnIndex() === null" (click)="markWrong()">
+          <mat-icon>clear</mat-icon>
+          Sai
         </button>
       </div>
     </div>
