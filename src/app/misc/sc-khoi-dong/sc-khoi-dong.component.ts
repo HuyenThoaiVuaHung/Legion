@@ -18,7 +18,6 @@ export class ScKhoiDongComponent implements OnInit {
   } as KdData;
   time = 0;
   currentMaxQuestionNo = 0;
-  gamemode = "";
   currentQuestionNo: number = 0;
 
   threeSecTimers: number[] = [0, 0];
@@ -66,11 +65,11 @@ export class ScKhoiDongComponent implements OnInit {
       }
     });
     this.auth.socket.on("update-kd-gamemode", (gamemode) => {
-      this.gamemode = gamemode;
+      this.kdData.gamemode = gamemode;
       this.currentMaxQuestionNo = this.currentQuestionNo = 0;
     });
     this.auth.socket.emit("get-kd-gamemode", (callback) => {
-      this.gamemode = callback;
+      this.kdData.gamemode = callback;
     });
   }
 }
