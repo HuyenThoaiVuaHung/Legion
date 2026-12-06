@@ -282,5 +282,7 @@ export class ControlVdComponent implements OnInit {
   }
   public resetStealTurn() {
     this.auth.socket.emit("reset-stealing-player");
+    this.playerStoleQuestion = undefined;
+
   }
 }
